@@ -761,23 +761,28 @@
                     const y = Math.random() * (vh - size);
                     el.style.top = y + 'px';
                     el.style.left = -size + 'px';
-                    // 頭を内側（右・画面中央）に向ける場合は +90° を基準にランダム傾きを加算
+                    // 「軽く傾き(tilt)」のときは立った状態(0°)から内側(右方向: +0°〜+25°)へ傾ける
                     const leftBaseRot = config.sideOrientation === 'head-in' ? 90 : 0;
-                    const leftRot = leftBaseRot + randomTilt;
+                    const leftRot = config.sideOrientation === 'head-in'
+                      ? leftBaseRot + randomTilt
+                      : (Math.random() * 25 + 0); // +0度 〜 +25度
                     hideTransform = `translateX(0px) rotate(${leftBaseRot}deg)`;
                     showTransform = `translateX(${depthPx}px) rotate(${leftRot}deg)`;
                     exitHideTransform = `translateX(0px) rotate(${leftRot}deg)`;
-                } else if (side === 'right') {
+        
+                  } else if (side === 'right') {
                     const y = Math.random() * (vh - size);
                     el.style.top = y + 'px';
                     el.style.right = -size + 'px';
-                    // 頭を内側（左・画面中央）に向ける場合は -90° を基準にランダム傾きを加算
+                    // 「軽く傾き(tilt)」のときは立った状態(0°)から内側(左方向: 0°〜-25°)へ傾ける
                     const rightBaseRot = config.sideOrientation === 'head-in' ? -90 : 0;
-                    const rightRot = rightBaseRot + randomTilt;
+                    const rightRot = config.sideOrientation === 'head-in'
+                      ? rightBaseRot + randomTilt
+                      : -(Math.random() * 25 + 0); // 0度 〜 -25度
                     hideTransform = `translateX(0px) rotate(${rightBaseRot}deg)`;
                     showTransform = `translateX(-${depthPx}px) rotate(${rightRot}deg)`;
                     exitHideTransform = `translateX(0px) rotate(${rightRot}deg)`;
-                }
+                  }
 
                 el.style.setProperty('--trans-hide', hideTransform);
                 el.style.setProperty('--trans-show', showTransform);
