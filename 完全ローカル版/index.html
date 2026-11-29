@@ -171,52 +171,6 @@
             color: #ccc;
         }
 
-        .label-with-action {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 6px;
-        }
-
-        .label-with-action label {
-            margin-bottom: 0;
-        }
-
-        .reset-mini-btn {
-            background: #2a2a3d;
-            border: 1px solid #444;
-            color: #ccc;
-            border-radius: 6px;
-            padding: 2px 8px;
-            font-size: 0.75rem;
-            cursor: pointer;
-            transition: background 0.15s, color 0.15s;
-        }
-
-        .reset-mini-btn:hover {
-            background: #34344c;
-            color: #ffffff;
-        }
-
-        /* コメント編集テキストエリア */
-        #commentListInput {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 8px 10px;
-            border-radius: 8px;
-            border: 1px solid #444;
-            background: #151522;
-            color: #ffffff;
-            font-size: 0.85rem;
-            line-height: 1.5;
-            resize: vertical;
-        }
-
-        #commentListInput:focus {
-            outline: none;
-            border-color: #818cf8;
-        }
-
         .seg-group {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -492,18 +446,6 @@
                 <div class="character-list-container" id="character-list-container"></div>
             </div>
 
-            <!-- 吹き出しコメント設定 -->
-            <div class="form-group">
-                <div class="label-with-action">
-                    <label for="commentListInput">吹き出しコメント（1行につき1つ・自動保存）</label>
-                    <button type="button" class="reset-mini-btn" id="reset-comments-btn">初期値に戻す</button>
-                </div>
-                <textarea
-                    id="commentListInput"
-                    rows="5"
-                ></textarea>
-            </div>
-
             <!-- 吹き出しの登場頻度（確率） -->
             <div class="form-group">
                 <div class="flex-row">
@@ -608,10 +550,6 @@
             }
         }
 
-        function saveComments(comments) {
-            localStorage.setItem('peek_comments', JSON.stringify(comments));
-        }
-
         function loadBubbleRate() {
             const raw = localStorage.getItem('peek_bubble_rate');
             if (raw === null) return 80;
@@ -663,8 +601,6 @@
         const closeModal = document.getElementById('close-modal');
 
         // 入力要素のバインド
-        const commentListInput = document.getElementById('commentListInput');
-        const resetCommentsBtn = document.getElementById('reset-comments-btn');
         const inputBubbleRate = document.getElementById('input-bubble-rate');
         const valBubbleRate = document.getElementById('val-bubble-rate');
         const sideOrientationBtns = document.querySelectorAll('#side-orientation-group .seg-btn');
@@ -678,70 +614,27 @@
         const mediaInput = document.getElementById('media-input');
         const characterListContainer = document.getElementById('character-list-container');
 
-        function applyCommentPlaceholder() {
-            if (!commentListInput) return;
-            commentListInput.placeholder = DEFAULT_COMMENTS.join('\n');
-        }
-
         function updateSideOrientationUI() {
             sideOrientationBtns.forEach((btn) => {
                 btn.classList.toggle('active', btn.dataset.value === config.sideOrientation);
             });
         }
 
-        function syncCommentsFromTextarea({ formatValue = false } = {}) {
-            if (!commentListInput) return;
-            const lines = commentListInput.value
-                .split(/\r?\n/)
-                .map(line => line.trim())
-                .filter(line => line.length > 0);
-
-            if (lines.length > 0) {
-                config.comments = lines;
-                saveComments(config.comments);
-                if (formatValue) {
-                    commentListInput.value = config.comments.join('\n');
-                }
-            } else if (formatValue) {
-                config.comments = [...DEFAULT_COMMENTS];
-                commentListInput.value = config.comments.join('\n');
-                saveComments(config.comments);
-            }
-        }
-
-        function focusCommentInputSafely() {
-            if (!commentListInput) return;
-            window.focus();
-            commentListInput.focus({ preventScroll: true });
-        }
-
         function openSettingsModal() {
-            if (commentListInput) {
-                applyCommentPlaceholder();
-                commentListInput.value = config.comments.join('\n');
-            }
+            config.comments = loadComments();
             if (inputBubbleRate) {
                 inputBubbleRate.value = config.bubbleRate;
                 valBubbleRate.textContent = config.bubbleRate + '%';
             }
             settingsModal.classList.add('active');
-
-            // OBSブラウザソースでIMEフォーカスが取りこぼれるのを防ぐため段階的にフォーカス
-            requestAnimationFrame(() => {
-                focusCommentInputSafely();
-                setTimeout(focusCommentInputSafely, 60);
-            });
         }
 
         function closeSettingsModal() {
-            syncCommentsFromTextarea({ formatValue: true });
             settingsModal.classList.remove('active');
         }
 
         // UI初期値反映
         updateSideOrientationUI();
-        applyCommentPlaceholder();
-        commentListInput.value = config.comments.join('\n');
         inputBubbleRate.value = config.bubbleRate;
         valBubbleRate.textContent = config.bubbleRate + '%';
         inputMaxCount.value = config.maxCount;
@@ -761,7 +654,7 @@
 
         updateCharacterListUI();
 
-        // モーダル開閉とOBSフォーカス対策
+        // モーダル開閉
         settingsBtn.addEventListener('click', (e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -770,21 +663,6 @@
         closeModal.addEventListener('click', closeSettingsModal);
         settingsModal.addEventListener('click', (e) => {
             if (e.target === settingsModal) closeSettingsModal();
-        });
-        commentListInput.addEventListener('pointerdown', (e) => {
-            e.stopPropagation();
-            focusCommentInputSafely();
-        });
-        commentListInput.addEventListener('input', () => syncCommentsFromTextarea({ formatValue: false }));
-        commentListInput.addEventListener('change', () => syncCommentsFromTextarea({ formatValue: true }));
-        commentListInput.addEventListener('blur', () => syncCommentsFromTextarea({ formatValue: true }));
-
-        resetCommentsBtn.addEventListener('click', () => {
-            config.comments = [...DEFAULT_COMMENTS];
-            applyCommentPlaceholder();
-            commentListInput.value = config.comments.join('\n');
-            saveComments(config.comments);
-            focusCommentInputSafely();
         });
 
         inputBubbleRate.addEventListener('input', (e) => {
