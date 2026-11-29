@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ひょっこりアニメーション 設定パネル</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: #141421;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 560px;
+            margin: 0 auto;
+            padding: 20px 16px 40px;
+        }
+
+        .panel-card {
+            background: #1e1e2f;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            padding-bottom: 12px;
+            gap: 10px;
+        }
+
+        .panel-header h1 {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .status-badge {
+            font-size: 0.78rem;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(129, 140, 248, 0.5);
+            color: #c7d2fe;
+            white-space: nowrap;
+        }
+
+        .info-note {
+            background: #151522;
+            border: 1px solid #33344d;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.82rem;
+            line-height: 1.5;
+            color: #cbd5e1;
+            margin-bottom: 14px;
+        }
+
+        .accordion-toolbar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        /* アコーディオン構造 */
+        .accordion-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        details.accordion-item {
+            background: #171726;
+            border: 1px solid #31324a;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: border-color 0.15s;
+        }
+
+        details.accordion-item[open] {
+            border-color: rgba(129, 140, 248, 0.55);
+        }
+
+        details.accordion-item > summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 13px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: #232338;
+            font-size: 0.95rem;
+            font-weight: bold;
+            color: #f8fafc;
+            user-select: none;
+            transition: background 0.15s;
+        }
+
+        details.accordion-item > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        details.accordion-item > summary:hover {
+            background: #2b2b44;
+        }
+
+        .summary-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .summary-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .summary-meta {
+            font-size: 0.78rem;
+            font-weight: normal;
+            color: #a5b4fc;
+            background: rgba(99, 102, 241, 0.16);
+            padding: 2px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .chevron {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            transition: transform 0.2s ease;
+            display: inline-block;
+        }
+
+        details.accordion-item[open] > summary .chevron {
+            transform: rotate(180deg);
+            color: #c7d2fe;
+        }
+
+        .accordion-body {
+            padding: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            margin-bottom: 6px;
+            color: #d1d5db;
+        }
+
+        /* ラベルとボタンを縦並び（2行）にして確実に改行 */
+        .label-with-action {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .label-with-action label {
+            display: block;
+            width: 100%;
+            margin-bottom: 0;
+        }
+
+        .label-with-action .mini-btn {
+            width: auto;
+            align-self: flex-start;
+        }
+
+        .mini-btn {
+            background: #2a2a3d;
+            border: 1px solid #444;
+            color: #ddd;
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s, border-color 0.15s;
+        }
+
+        .mini-btn:hover {
+            background: #34344c;
+            color: #ffffff;
+        }
+
+        .mini-btn.selected {
+            background: #6366f1;
+            border-color: #818cf8;
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        .mini-btn.primary {
+            background: #6366f1;
+            border-color: #818cf8;
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        .mini-btn.primary:hover {
+            background: #4f46e5;
+        }
+
+        /* コメント編集テキストエリア */
+        #commentListInput {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background: #12121d;
+            color: #ffffff;
+            font-size: 0.9rem;
+            line-height: 1.55;
+            resize: vertical;
+        }
+
+        #commentListInput:focus {
+            outline: none;
+            border-color: #818cf8;
+        }
+
+        .builder-chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .builder-action-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .builder-preview-box {
+            flex: 1;
+            padding: 6px 10px;
+            background: #12121d;
+            border: 1px solid #444;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            min-height: 30px;
+            display: flex;
+            align-items: center;
+            color: #f8fafc;
+        }
+
+        .seg-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .seg-btn {
+            padding: 8px 10px;
+            background: #2a2a3d;
+            border: 1px solid #444;
+            color: #ccc;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            line-height: 1.35;
+            transition: background 0.15s, color 0.15s, border-color 0.15s;
+        }
+
+        .seg-btn:hover {
+            background: #34344c;
+            color: #fff;
+        }
+
+        .seg-btn.active {
+            background: #6366f1;
+            border-color: #818cf8;
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        .form-range {
+            width: 100%;
+            accent-color: #6366f1;
+        }
+
+        .flex-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .file-upload-label {
+            display: inline-block;
+            background: #6366f1;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            text-align: center;
+            transition: background 0.2s;
+            width: 100%;
+            margin-bottom: 8px;
+        }
+
+        .file-upload-label:hover {
+            background: #4f46e5;
+        }
+
+        #media-input {
+            display: none;
+        }
+
+        .character-list-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 220px;
+            overflow-y: auto;
+            padding: 6px;
+            background: #12121d;
+            border-radius: 8px;
+            border: 1px solid #333;
+        }
+
+        .character-item-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #2a2a3d;
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid #444;
+        }
+
+        .character-info-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .character-thumb {
+            width: 44px;
+            height: 44px;
+            background: #1a1a26;
+            border-radius: 4px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .character-thumb img,
+        .character-thumb video {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .character-label-text {
+            font-size: 0.85rem;
+            color: #ddd;
+        }
+
+        .character-controls-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .character-checkbox {
+            width: 18px;
+            height: 18px;
+            accent-color: #6366f1;
+            cursor: pointer;
+        }
+
+        .character-delete-btn {
+            background: rgba(220, 38, 38, 0.85);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .character-delete-btn:hover {
+            background: rgba(220, 38, 38, 1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="panel-card">
+            <div class="panel-header">
+                <h1>ひょっこりアニメーション設定</h1>
+                <span class="status-badge" id="save-status">自動保存中</span>
+            </div>
+
+            <div class="info-note">
+                各項目をクリックして開閉できます。変更内容は <code>localStorage</code> に自動保存され、同じ場所の <code>index.html</code> と共有されます。
+            </div>
+
+            <div class="accordion-toolbar">
+                <button type="button" class="mini-btn" id="expand-all-btn">すべて開く</button>
+                <button type="button" class="mini-btn" id="collapse-all-btn">すべて閉じる</button>
+            </div>
+
+            <div class="accordion-list">
+                <!-- 1. キャラクター管理 -->
+                <details class="accordion-item" data-acc-id="characters" open>
+                    <summary>
+                        <span class="summary-left">🎭 登録キャラクター管理</span>
+                        <span class="summary-right">
+                            <span class="summary-meta" id="meta-characters">有効 1 / 1体</span>
+                            <span class="chevron">▼</span>
+                        </span>
+                    </summary>
+                    <div class="accordion-body">
+                        <div class="form-group">
+                            <label>登場の有効/無効をチェックで切り替え</label>
+                            <label for="media-input" class="file-upload-label">+ キャラクターを追加</label>
+                            <input type="file" id="media-input" accept="image/*,video/webm,video/mp4" multiple>
+                            <div class="character-list-container" id="character-list-container"></div>
+                        </div>
+                    </div>
+                </details>
+
+                <!-- 2. 吹き出しコメント＆登場率 -->
+                <details class="accordion-item" data-acc-id="bubbles" open>
+                    <summary>
+                        <span class="summary-left">💬 吹き出しコメント・登場率</span>
+                        <span class="summary-right">
+                            <span class="summary-meta" id="meta-bubbles">5件 / 80%</span>
+                            <span class="chevron">▼</span>
+                        </span>
+                    </summary>
+                    <div class="accordion-body">
+                        <!-- 吹き出しコメント設定 -->
+                        <div class="form-group">
+                            <div class="label-with-action">
+                                <label for="commentListInput">吹き出しコメント（1行につき1つ・自動保存）</label>
+                                <button type="button" class="mini-btn" id="reset-comments-btn">初期値に戻す</button>
+                            </div>
+                            <textarea
+                                id="commentListInput"
+                                rows="5"
+                                placeholder="こんにちは！&#10;じーっ…👀&#10;よっ！&#10;ちょっと待ってて！&#10;ちらっ"
+                            ></textarea>
+                        </div>
+
+                        <!-- クリック作成ビルダー -->
+                        <div class="form-group">
+                            <label>クリックでコメント追加</label>
+                            <div class="builder-chip-row" id="phrase-preset-buttons">
+                                <button type="button" class="mini-btn" data-phrase="こんにちは">こんにちは</button>
+                                <button type="button" class="mini-btn" data-phrase="じーっ…">じーっ…</button>
+                                <button type="button" class="mini-btn" data-phrase="よっ">よっ</button>
+                                <button type="button" class="mini-btn" data-phrase="ちょっと待ってて">ちょっと待ってて</button>
+                                <button type="button" class="mini-btn" data-phrase="ちらっ">ちらっ</button>
+                                <button type="button" class="mini-btn" data-phrase="おつかれさま">おつかれさま</button>
+                            </div>
+                            <div class="builder-chip-row" id="emoji-preset-buttons">
+                                <button type="button" class="mini-btn" data-emoji="！">！</button>
+                                <button type="button" class="mini-btn" data-emoji="？">？</button>
+                                <button type="button" class="mini-btn" data-emoji="👀">👀</button>
+                                <button type="button" class="mini-btn" data-emoji="✨">✨</button>
+                                <button type="button" class="mini-btn" data-emoji="👋">👋</button>
+                                <button type="button" class="mini-btn" data-emoji="🎉">🎉</button>
+                            </div>
+                            <div class="builder-action-row">
+                                <span id="builder-preview" class="builder-preview-box"></span>
+                                <button type="button" class="mini-btn primary" id="builder-add-btn">追加</button>
+                                <button type="button" class="mini-btn" id="builder-clear-btn">クリア</button>
+                            </div>
+                        </div>
+
+                        <!-- 吹き出しの登場頻度（確率） -->
+                        <div class="form-group">
+                            <div class="flex-row">
+                                <label for="input-bubble-rate">吹き出し登場率</label>
+                                <span id="val-bubble-rate">80%</span>
+                            </div>
+                            <input type="range" id="input-bubble-rate" class="form-range" min="0" max="100" step="5" value="80">
+                        </div>
+                    </div>
+                </details>
+
+                <!-- 3. 出現位置・向き・サイズ -->
+                <details class="accordion-item" data-acc-id="appearance">
+                    <summary>
+                        <span class="summary-left">📐 出現位置・向き・サイズ</span>
+                        <span class="summary-right">
+                            <span class="summary-meta" id="meta-appearance">150px / 深さ40%</span>
+                            <span class="chevron">▼</span>
+                        </span>
+                    </summary>
+                    <div class="accordion-body">
+                        <!-- 左右出現時の向き -->
+                        <div class="form-group">
+                            <label>左右出現時の向き</label>
+                            <div class="seg-group" id="side-orientation-group" role="group" aria-label="左右出現時の向き">
+                                <button type="button" class="seg-btn" data-value="head-in">頭を内側（±90°＋ランダム）</button>
+                                <button type="button" class="seg-btn" data-value="tilt">軽く傾き（従来：±ランダム）</button>
+                            </div>
+                        </div>
+
+                        <!-- キャラサイズ -->
+                        <div class="form-group">
+                            <div class="flex-row">
+                                <label for="input-size">キャラクターサイズ</label>
+                                <span id="val-size">150px</span>
+                            </div>
+                            <input type="range" id="input-size" class="form-range" min="80" max="350" value="150">
+                        </div>
+
+                        <!-- ひょっこり具合（深さ） -->
+                        <div class="form-group">
+                            <div class="flex-row">
+                                <label for="input-depth">ひょっこり具合（深さ）</label>
+                                <span id="val-depth">40%</span>
+                            </div>
+                            <input type="range" id="input-depth" class="form-range" min="20" max="90" value="40">
+                        </div>
+
+                        <!-- 揺らぎ幅 -->
+                        <div class="form-group">
+                            <div class="flex-row">
+                                <label for="input-variance">揺らぎ幅（±%）</label>
+                                <span id="val-variance">15%</span>
+                            </div>
+                            <input type="range" id="input-variance" class="form-range" min="0" max="40" value="15">
+                        </div>
+                    </div>
+                </details>
+
+                <!-- 4. 出現タイミング・同時数 -->
+                <details class="accordion-item" data-acc-id="timing">
+                    <summary>
+                        <span class="summary-left">⏱️ 出現タイミング・同時数</span>
+                        <span class="summary-right">
+                            <span class="summary-meta" id="meta-timing">最大1個 / 10秒</span>
+                            <span class="chevron">▼</span>
+                        </span>
+                    </summary>
+                    <div class="accordion-body">
+                        <!-- 同時表示数 -->
+                        <div class="form-group">
+                            <div class="flex-row">
+                                <label for="input-max-count">同時出現の最大数</label>
+                                <span id="val-max-count">1個</span>
+                            </div>
+                            <input type="range" id="input-max-count" class="form-range" min="1" max="5" value="1">
+                        </div>
+
+                        <!-- 出現頻度 -->
+                        <div class="form-group">
+                            <div class="flex-row">
+                                <label for="input-interval">最大出現間隔</label>
+                                <span id="val-interval">10秒</span>
+                            </div>
+                            <input type="range" id="input-interval" class="form-range" min="2" max="30" value="10">
+                        </div>
+
+                        <!-- 滞在時間 -->
+                        <div class="form-group">
+                            <div class="flex-row">
+                                <label for="input-duration">滞在時間（基準）</label>
+                                <span id="val-duration">3.0秒</span>
+                            </div>
+                            <input type="range" id="input-duration" class="form-range" min="1" max="10" step="0.5" value="3">
+                        </div>
+                    </div>
+                </details>
+
+                <!-- 5. サウンド設定 -->
+                <details class="accordion-item" data-acc-id="sound">
+                    <summary>
+                        <span class="summary-left">🔊 サウンド設定</span>
+                        <span class="summary-right">
+                            <span class="summary-meta" id="meta-sound">SE ON</span>
+                            <span class="chevron">▼</span>
+                        </span>
+                    </summary>
+                    <div class="accordion-body">
+                        <div class="form-group flex-row">
+                            <label for="input-sound" style="margin:0;">効果音 (SE) を有効にする</label>
+                            <input type="checkbox" id="input-sound" checked style="width: 20px; height: 20px; cursor: pointer;">
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const defaultSvgUrl = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="100" cy="110" r="70" fill="%23FFD1DC"/><ellipse cx="70" cy="45" rx="14" ry="32" fill="%23FFB6C1" transform="rotate(-10 70 45)"/><ellipse cx="70" cy="45" rx="8" ry="22" fill="%23FF91A4" transform="rotate(-10 70 45)"/><ellipse cx="130" cy="45" rx="14" ry="32" fill="%23FFB6C1" transform="rotate(10 130 45)"/><ellipse cx="130" cy="45" rx="8" ry="22" fill="%23FF91A4" transform="rotate(10 130 45)"/><ellipse cx="75" cy="105" rx="10" ry="13" fill="%234A3B32"/><circle cx="72" cy="100" r="4" fill="white"/><circle cx="78" cy="110" r="1.5" fill="white"/><ellipse cx="125" cy="105" rx="10" ry="13" fill="%234A3B32"/><circle cx="122" cy="100" r="4" fill="white"/><circle cx="128" cy="110" r="1.5" fill="white"/><polygon points="100,118 95,112 105,112" fill="%23FF6B8B"/><path d="M 90 123 Q 100 132 110 123" stroke="%234A3B32" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="58" cy="122" rx="12" ry="7" fill="%23FF8DA1" opacity="0.6"/><ellipse cx="142" cy="122" rx="12" ry="7" fill="%23FF8DA1" opacity="0.6"/></svg>';
+
+        const DEFAULT_COMMENTS = [
+            'こんにちは！',
+            'じーっ…👀',
+            'よっ！',
+            'ちょっと待ってて！',
+            'ちらっ'
+        ];
+
+        const saveStatus = document.getElementById('save-status');
+        let statusTimer = null;
+
+        function notifySaved() {
+            if (!saveStatus) return;
+            saveStatus.textContent = '保存しました ✓';
+            clearTimeout(statusTimer);
+            statusTimer = setTimeout(() => {
+                saveStatus.textContent = '自動保存中';
+            }, 1500);
+        }
+
+        function sanitizeCommentLine(line) {
+            return String(line ?? '')
+                .replace(/\\N/g, '')
+                .trim();
+        }
+
+        function loadComments() {
+            try {
+                const saved = localStorage.getItem('peek_comments');
+                if (!saved) return [...DEFAULT_COMMENTS];
+                const parsed = JSON.parse(saved);
+                if (!Array.isArray(parsed)) return [...DEFAULT_COMMENTS];
+                const cleaned = parsed
+                    .map(sanitizeCommentLine)
+                    .filter(line => line.length > 0);
+                return cleaned.length > 0 ? cleaned : [...DEFAULT_COMMENTS];
+            } catch (e) {
+                return [...DEFAULT_COMMENTS];
+            }
+        }
+
+        function saveComments(comments) {
+            const cleaned = comments
+                .map(sanitizeCommentLine)
+                .filter(line => line.length > 0);
+            const target = cleaned.length > 0 ? cleaned : [...DEFAULT_COMMENTS];
+            localStorage.setItem('peek_comments', JSON.stringify(target));
+            config.comments = target;
+            updateAccordionMeta();
+            notifySaved();
+        }
+
+        function loadBubbleRate() {
+            const raw = localStorage.getItem('peek_bubble_rate');
+            if (raw === null) return 80;
+            const parsed = parseInt(raw, 10);
+            if (Number.isNaN(parsed)) return 80;
+            return Math.min(Math.max(parsed, 0), 100);
+        }
+
+        let savedCharacters;
+        try {
+            savedCharacters = JSON.parse(localStorage.getItem('peek_character_list'));
+        } catch (e) {
+            savedCharacters = null;
+        }
+
+        if (!savedCharacters || !Array.isArray(savedCharacters) || savedCharacters.length === 0) {
+            const oldMedia = localStorage.getItem('peek_media');
+            const oldType = localStorage.getItem('peek_type');
+            if (oldMedia) {
+                savedCharacters = [{ url: oldMedia, type: oldType || 'image', enabled: true }];
+            } else {
+                savedCharacters = [{ url: defaultSvgUrl, type: 'image', enabled: true }];
+            }
+        } else {
+            savedCharacters.forEach(c => {
+                if (c.enabled === undefined) c.enabled = true;
+            });
+        }
+
+        const config = {
+            characters: savedCharacters,
+            comments: loadComments(),
+            bubbleRate: loadBubbleRate(),
+            sideOrientation: localStorage.getItem('peek_side_orientation') || 'head-in',
+            maxCount: parseInt(localStorage.getItem('peek_max_count')) || 1,
+            size: parseInt(localStorage.getItem('peek_size')) || 150,
+            interval: parseInt(localStorage.getItem('peek_interval')) || 10,
+            duration: parseFloat(localStorage.getItem('peek_duration')) || 3.0,
+            depth: parseInt(localStorage.getItem('peek_depth')) || 40,
+            variance: parseInt(localStorage.getItem('peek_variance')) || 15,
+            soundEnabled: localStorage.getItem('peek_sound') !== 'false'
+        };
+
+        const commentListInput = document.getElementById('commentListInput');
+        const resetCommentsBtn = document.getElementById('reset-comments-btn');
+        const phrasePresetBtns = document.querySelectorAll('#phrase-preset-buttons [data-phrase]');
+        const emojiPresetBtns = document.querySelectorAll('#emoji-preset-buttons [data-emoji]');
+        const builderPreview = document.getElementById('builder-preview');
+        const builderAddBtn = document.getElementById('builder-add-btn');
+        const builderClearBtn = document.getElementById('builder-clear-btn');
+        const inputBubbleRate = document.getElementById('input-bubble-rate');
+        const valBubbleRate = document.getElementById('val-bubble-rate');
+        const sideOrientationBtns = document.querySelectorAll('#side-orientation-group .seg-btn');
+        const inputMaxCount = document.getElementById('input-max-count');
+        const inputSize = document.getElementById('input-size');
+        const inputInterval = document.getElementById('input-interval');
+        const inputDuration = document.getElementById('input-duration');
+        const inputDepth = document.getElementById('input-depth');
+        const inputVariance = document.getElementById('input-variance');
+        const inputSound = document.getElementById('input-sound');
+        const mediaInput = document.getElementById('media-input');
+        const characterListContainer = document.getElementById('character-list-container');
+
+        // アコーディオン開閉状態の復元・保存と一括操作
+        const accordionItems = document.querySelectorAll('details.accordion-item');
+        const expandAllBtn = document.getElementById('expand-all-btn');
+        const collapseAllBtn = document.getElementById('collapse-all-btn');
+
+        function loadAccordionState() {
+            try {
+                const raw = localStorage.getItem('peek_setting_accordions');
+                if (!raw) return;
+                const state = JSON.parse(raw);
+                accordionItems.forEach((item) => {
+                    const id = item.dataset.accId;
+                    if (id && typeof state[id] === 'boolean') {
+                        item.open = state[id];
+                    }
+                });
+            } catch (e) {}
+        }
+
+        function saveAccordionState() {
+            const state = {};
+            accordionItems.forEach((item) => {
+                if (item.dataset.accId) {
+                    state[item.dataset.accId] = item.open;
+                }
+            });
+            localStorage.setItem('peek_setting_accordions', JSON.stringify(state));
+        }
+
+        accordionItems.forEach((item) => {
+            item.addEventListener('toggle', saveAccordionState);
+        });
+
+        expandAllBtn.addEventListener('click', () => {
+            accordionItems.forEach((item) => { item.open = true; });
+            saveAccordionState();
+        });
+
+        collapseAllBtn.addEventListener('click', () => {
+            accordionItems.forEach((item) => { item.open = false; });
+            saveAccordionState();
+        });
+
+        function updateAccordionMeta() {
+            const enabledCount = config.characters.filter(c => c.enabled).length;
+            document.getElementById('meta-characters').textContent = `有効 ${enabledCount} / ${config.characters.length}体`;
+            document.getElementById('meta-bubbles').textContent = `${config.comments.length}件 / ${config.bubbleRate}%`;
+            document.getElementById('meta-appearance').textContent = `${config.size}px / 深さ${config.depth}%`;
+            document.getElementById('meta-timing').textContent = `最大${config.maxCount}個 / ${config.interval}秒`;
+            document.getElementById('meta-sound').textContent = config.soundEnabled ? 'SE ON' : 'SE OFF';
+        }
+
+        let draftPhrase = '';
+        let draftEmoji = '';
+
+        function updateBuilderUI() {
+            phrasePresetBtns.forEach((btn) => {
+                btn.classList.toggle('selected', btn.dataset.phrase === draftPhrase);
+            });
+            emojiPresetBtns.forEach((btn) => {
+                btn.classList.toggle('selected', btn.dataset.emoji === draftEmoji);
+            });
+            builderPreview.textContent = `${draftPhrase}${draftEmoji}`;
+        }
+
+        function updateSideOrientationUI() {
+            sideOrientationBtns.forEach((btn) => {
+                btn.classList.toggle('active', btn.dataset.value === config.sideOrientation);
+            });
+        }
+
+        function syncCommentsFromTextarea({ formatValue = false } = {}) {
+            const rawText = commentListInput.value.replace(/\\N/g, '');
+            const lines = rawText
+                .split(/\r?\n/)
+                .map(sanitizeCommentLine)
+                .filter(line => line.length > 0);
+
+            if (lines.length > 0) {
+                saveComments(lines);
+                if (formatValue) {
+                    commentListInput.value = config.comments.join('\n');
+                }
+            } else if (formatValue) {
+                saveComments([...DEFAULT_COMMENTS]);
+                commentListInput.value = config.comments.join('\n');
+            }
+        }
+
+        // UI初期値反映
+        loadAccordionState();
+        updateSideOrientationUI();
+        updateBuilderUI();
+        commentListInput.value = config.comments.join('\n');
+        inputBubbleRate.value = config.bubbleRate;
+        valBubbleRate.textContent = config.bubbleRate + '%';
+        inputMaxCount.value = config.maxCount;
+        inputSize.value = config.size;
+        inputInterval.value = config.interval;
+        inputDuration.value = config.duration;
+        inputDepth.value = config.depth;
+        inputVariance.value = config.variance;
+        inputSound.checked = config.soundEnabled;
+
+        document.getElementById('val-max-count').textContent = config.maxCount + '個';
+        document.getElementById('val-size').textContent = config.size + 'px';
+        document.getElementById('val-interval').textContent = config.interval + '秒';
+        document.getElementById('val-duration').textContent = config.duration.toFixed(1) + '秒';
+        document.getElementById('val-depth').textContent = config.depth + '%';
+        document.getElementById('val-variance').textContent = config.variance + '%';
+
+        updateCharacterListUI();
+        updateAccordionMeta();
+
+        commentListInput.addEventListener('input', () => syncCommentsFromTextarea({ formatValue: false }));
+        commentListInput.addEventListener('change', () => syncCommentsFromTextarea({ formatValue: true }));
+        commentListInput.addEventListener('blur', () => syncCommentsFromTextarea({ formatValue: true }));
+
+        resetCommentsBtn.addEventListener('click', () => {
+            saveComments([...DEFAULT_COMMENTS]);
+            commentListInput.value = config.comments.join('\n');
+        });
+
+        phrasePresetBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                draftPhrase = draftPhrase === btn.dataset.phrase ? '' : btn.dataset.phrase;
+                updateBuilderUI();
+            });
+        });
+
+        emojiPresetBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                draftEmoji = draftEmoji === btn.dataset.emoji ? '' : btn.dataset.emoji;
+                updateBuilderUI();
+            });
+        });
+
+        builderClearBtn.addEventListener('click', () => {
+            draftPhrase = '';
+            draftEmoji = '';
+            updateBuilderUI();
+        });
+
+        builderAddBtn.addEventListener('click', () => {
+            const combined = sanitizeCommentLine(`${draftPhrase}${draftEmoji}`);
+            if (!combined) return;
+            saveComments([...config.comments, combined]);
+            commentListInput.value = config.comments.join('\n');
+            draftPhrase = '';
+            draftEmoji = '';
+            updateBuilderUI();
+        });
+
+        inputBubbleRate.addEventListener('input', (e) => {
+            config.bubbleRate = parseInt(e.target.value, 10);
+            valBubbleRate.textContent = config.bubbleRate + '%';
+            localStorage.setItem('peek_bubble_rate', config.bubbleRate);
+            updateAccordionMeta();
+            notifySaved();
+        });
+
+        sideOrientationBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                config.sideOrientation = btn.dataset.value;
+                localStorage.setItem('peek_side_orientation', config.sideOrientation);
+                updateSideOrientationUI();
+                notifySaved();
+            });
+        });
+
+        inputMaxCount.addEventListener('input', (e) => {
+            config.maxCount = parseInt(e.target.value, 10);
+            document.getElementById('val-max-count').textContent = config.maxCount + '個';
+            localStorage.setItem('peek_max_count', config.maxCount);
+            updateAccordionMeta();
+            notifySaved();
+        });
+
+        inputSize.addEventListener('input', (e) => {
+            config.size = parseInt(e.target.value, 10);
+            document.getElementById('val-size').textContent = config.size + 'px';
+            localStorage.setItem('peek_size', config.size);
+            updateAccordionMeta();
+            notifySaved();
+        });
+
+        inputInterval.addEventListener('input', (e) => {
+            config.interval = parseInt(e.target.value, 10);
+            document.getElementById('val-interval').textContent = config.interval + '秒';
+            localStorage.setItem('peek_interval', config.interval);
+            updateAccordionMeta();
+            notifySaved();
+        });
+
+        inputDuration.addEventListener('input', (e) => {
+            config.duration = parseFloat(e.target.value);
+            document.getElementById('val-duration').textContent = config.duration.toFixed(1) + '秒';
+            localStorage.setItem('peek_duration', config.duration);
+            notifySaved();
+        });
+
+        inputDepth.addEventListener('input', (e) => {
+            config.depth = parseInt(e.target.value, 10);
+            document.getElementById('val-depth').textContent = config.depth + '%';
+            localStorage.setItem('peek_depth', config.depth);
+            updateAccordionMeta();
+            notifySaved();
+        });
+
+        inputVariance.addEventListener('input', (e) => {
+            config.variance = parseInt(e.target.value, 10);
+            document.getElementById('val-variance').textContent = config.variance + '%';
+            localStorage.setItem('peek_variance', config.variance);
+            notifySaved();
+        });
+
+        inputSound.addEventListener('change', (e) => {
+            config.soundEnabled = e.target.checked;
+            localStorage.setItem('peek_sound', config.soundEnabled);
+            updateAccordionMeta();
+            notifySaved();
+        });
+
+        mediaInput.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            if (files.length === 0) return;
+
+            let loadedCount = 0;
+            files.forEach(file => {
+                const isVideo = file.type.startsWith('video');
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    config.characters.push({
+                        url: event.target.result,
+                        type: isVideo ? 'video' : 'image',
+                        enabled: true
+                    });
+                    loadedCount++;
+                    if (loadedCount === files.length) {
+                        saveAndRefreshCharacters();
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+            mediaInput.value = '';
+        });
+
+        function saveAndRefreshCharacters() {
+            localStorage.setItem('peek_character_list', JSON.stringify(config.characters));
+            updateCharacterListUI();
+            updateAccordionMeta();
+            notifySaved();
+        }
+
+        function removeCharacter(index) {
+            if (config.characters.length <= 1) {
+                alert('キャラクターは最低1体登録しておく必要があります。');
+                return;
+            }
+            config.characters.splice(index, 1);
+            saveAndRefreshCharacters();
+        }
+
+        function updateCharacterListUI() {
+            characterListContainer.innerHTML = '';
+            config.characters.forEach((char, index) => {
+                const row = document.createElement('div');
+                row.className = 'character-item-row';
+
+                const leftDiv = document.createElement('div');
+                leftDiv.className = 'character-info-left';
+
+                const thumb = document.createElement('div');
+                thumb.className = 'character-thumb';
+                let mediaEl;
+                if (char.type === 'video') {
+                    mediaEl = document.createElement('video');
+                    mediaEl.src = char.url;
+                    mediaEl.muted = true;
+                    mediaEl.autoplay = true;
+                    mediaEl.loop = true;
+                } else {
+                    mediaEl = document.createElement('img');
+                    mediaEl.src = char.url;
+                }
+                thumb.appendChild(mediaEl);
+                leftDiv.appendChild(thumb);
+
+                const labelText = document.createElement('span');
+                labelText.className = 'character-label-text';
+                labelText.textContent = `キャラ #${index + 1} (${char.type === 'video' ? '動画' : '画像'})`;
+                leftDiv.appendChild(labelText);
+
+                row.appendChild(leftDiv);
+
+                const rightDiv = document.createElement('div');
+                rightDiv.className = 'character-controls-right';
+
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.className = 'character-checkbox';
+                checkbox.checked = char.enabled;
+                checkbox.title = '登場させる';
+                checkbox.addEventListener('change', (e) => {
+                    config.characters[index].enabled = e.target.checked;
+                    saveAndRefreshCharacters();
+                });
+                rightDiv.appendChild(checkbox);
+
+                const delBtn = document.createElement('button');
+                delBtn.className = 'character-delete-btn';
+                delBtn.textContent = '削除';
+                delBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    removeCharacter(index);
+                });
+                rightDiv.appendChild(delBtn);
+
+                row.appendChild(rightDiv);
+
+                characterListContainer.appendChild(row);
+            });
+        }
+
+        // 別タブ（index.html）で変更された場合も同期反映
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'peek_comments') {
+                config.comments = loadComments();
+                commentListInput.value = config.comments.join('\n');
+                updateAccordionMeta();
+            } else if (e.key === 'peek_bubble_rate') {
+                config.bubbleRate = loadBubbleRate();
+                inputBubbleRate.value = config.bubbleRate;
+                valBubbleRate.textContent = config.bubbleRate + '%';
+                updateAccordionMeta();
+            } else if (e.key === 'peek_character_list') {
+                try {
+                    const updated = JSON.parse(e.newValue);
+                    if (Array.isArray(updated) && updated.length > 0) {
+                        config.characters = updated;
+                        updateCharacterListUI();
+                        updateAccordionMeta();
+                    }
+                } catch (err) {}
+            }
+        });
+    </script>
+</body>
+</html>
