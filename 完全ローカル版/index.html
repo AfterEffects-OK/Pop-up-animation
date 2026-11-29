@@ -26,7 +26,7 @@
             height: 100vh;
             pointer-events: none;
             z-index: 9999;
-            overflow: hidden;
+            overflow: visible;
         }
 
         /* 出現キャラクター共通 */
@@ -169,6 +169,52 @@
             font-size: 0.875rem;
             margin-bottom: 6px;
             color: #ccc;
+        }
+
+        .label-with-action {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .label-with-action label {
+            margin-bottom: 0;
+        }
+
+        .reset-mini-btn {
+            background: #2a2a3d;
+            border: 1px solid #444;
+            color: #ccc;
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .reset-mini-btn:hover {
+            background: #34344c;
+            color: #ffffff;
+        }
+
+        /* コメント編集テキストエリア */
+        #commentListInput {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background: #151522;
+            color: #ffffff;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            resize: vertical;
+        }
+
+        #commentListInput:focus {
+            outline: none;
+            border-color: #818cf8;
         }
 
         .seg-group {
@@ -318,88 +364,107 @@
 
         /* 吹き出しのスタイル */
         .speech-bubble {
-          position: absolute;
-          background: white;
-          color: #1f2937;
-          padding: 8px 14px;
-          border-radius: 16px;
-          font-size: 14px;
-          font-weight: bold;
-          white-space: nowrap;
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-          pointer-events: none;
-          z-index: 10002;
-          opacity: 0;
-          transition: opacity 0.3s ease 0.15s, transform 0.3s ease 0.15s;
-        }
-        
-        /* キャラクター出現時に吹き出しも表示 */
-        .peek-character.peeking .speech-bubble {
-          opacity: 1;
-        }
-        
-        /* 下から出現時の吹き出し位置（キャラの上） */
-        .dir-bottom .speech-bubble {
-          bottom: 100%;
-          margin-bottom: 8px;
-        }
-        
-        /* 上から出現時（親要素が180度回転しているため、吹き出しも180度回して文字を正立させる） */
-        .dir-top .speech-bubble {
-          bottom: 100%;
-          margin-bottom: 8px;
-          transform: rotate(180deg);
-        }
-        
-        /* 左から出現時の吹き出し位置（キャラの右側） */
-        .dir-left .speech-bubble {
-          left: 100%;
-          margin-left: 8px;
-        }
-        
-        /* 右から出現時の吹き出し位置（キャラの左側） */
-        .dir-right .speech-bubble {
-          right: 100%;
-          margin-right: 8px;
+            position: absolute;
+            background: #ffffff;
+            color: #1f2937;
+            padding: 8px 14px;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: bold;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            pointer-events: none;
+            z-index: 10002;
+            opacity: 0;
+            transition: opacity 0.25s ease 0.1s;
         }
 
-        /* 吹き出しの三角しっぽ（共通）しっぽの大きさ：border: 7px */
+        .speech-bubble:empty {
+            display: none;
+        }
+
+        /* 登場アニメーション中・滞在中に吹き出しを表示 */
+        .peek-character.animating-in .speech-bubble,
+        .peek-character.showing .speech-bubble {
+            opacity: 1;
+        }
+
+        /* 退場アニメーション中は吹き出しを先に消す */
+        .peek-character.animating-out .speech-bubble {
+            opacity: 0;
+            transition: opacity 0.15s ease;
+        }
+
+        /* 下から出現時：キャラの上中央に配置 */
+        .dir-bottom .speech-bubble {
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            margin-bottom: 10px;
+        }
+
+        /* 上から出現時：親が180度回転しているため、ローカルの bottom: 100% が画面上の「下側（キャラの頭側）」になる */
+        .dir-top .speech-bubble {
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%) rotate(180deg);
+            margin-bottom: 10px;
+        }
+
+        /* 左から出現時：キャラの右側中央に配置 */
+        .dir-left .speech-bubble {
+            left: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            margin-left: 10px;
+        }
+
+        /* 右から出現時：キャラの左側中央に配置 */
+        .dir-right .speech-bubble {
+            right: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            margin-right: 10px;
+        }
+
+        /* 吹き出しの三角しっぽ（共通） */
         .speech-bubble::after {
-          content: '';
-          position: absolute;
-          border: 7px solid transparent;
+            content: '';
+            position: absolute;
+            border: 7px solid transparent;
         }
-        
-        /* 下から出現時：吹き出しの下中央からキャラへ向けた三角 */
+
+        /* 下から出現時：吹き出しの下中央からキャラ（下方向）へ向く三角 */
         .dir-bottom .speech-bubble::after {
-          top: 100%;
-          left: 50%;
-          transform: translateX(-50%);
-          border-bottom-color: white;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border-top-color: #ffffff;
         }
-        
-        /* 上から出現時：親が180度回転しているため、吹き出しの上辺側（＝画面上では下側）に設定 */
+
+        /* 上から出現時：親が180度回転しているため、ローカルの top: 100% が画面上の「上辺」になる。
+           画面上でキャラ（上方向）へ向く三角にするため border-bottom-color を指定 */
         .dir-top .speech-bubble::after {
-           bottom: 100%;
-           left: 50%;
-           transform: translateX(-50%) rotate(180deg);
-           border-top-color: #ffffff;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border-bottom-color: #ffffff;
         }
-        
-        /* 左から出現時：吹き出しの左中央からキャラへ向けた三角 */
+
+        /* 左から出現時：吹き出しの左中央からキャラ（左方向）へ向く三角 */
         .dir-left .speech-bubble::after {
-          top: 50%;
-          right: 100%;
-          transform: translateY(-50%);
-          border-right-color: white;
+            top: 50%;
+            right: 100%;
+            transform: translateY(-50%);
+            border-right-color: #ffffff;
         }
-        
-        /* 右から出現時：吹き出しの右中央からキャラへ向けた三角 */
+
+        /* 右から出現時：吹き出しの右中央からキャラ（右方向）へ向く三角 */
         .dir-right .speech-bubble::after {
-          top: 50%;
-          left: 100%;
-          transform: translateY(-50%);
-          border-left-color: white;
+            top: 50%;
+            left: 100%;
+            transform: translateY(-50%);
+            border-left-color: #ffffff;
         }
     </style>
 </head>
@@ -425,6 +490,28 @@
                 <label for="media-input" class="file-upload-label">+ キャラクターを追加</label>
                 <input type="file" id="media-input" accept="image/*,video/webm,video/mp4">
                 <div class="character-list-container" id="character-list-container"></div>
+            </div>
+
+            <!-- 吹き出しコメント設定 -->
+            <div class="form-group">
+                <div class="label-with-action">
+                    <label for="commentListInput">吹き出しコメント（1行につき1つ・自動保存）</label>
+                    <button type="button" class="reset-mini-btn" id="reset-comments-btn">初期値に戻す</button>
+                </div>
+                <textarea
+                    id="commentListInput"
+                    rows="5"
+                    placeholder="こんにちは！&#10;じーっ…👀&#10;よっ！&#10;ちょっと待ってて！&#10;ちらっ"
+                ></textarea>
+            </div>
+
+            <!-- 吹き出しの登場頻度（確率） -->
+            <div class="form-group">
+                <div class="flex-row">
+                    <label for="input-bubble-rate">吹き出し登場率</label>
+                    <span id="val-bubble-rate">80%</span>
+                </div>
+                <input type="range" id="input-bubble-rate" class="form-range" min="0" max="100" step="5" value="80">
             </div>
 
             <!-- 左右出現時の向き -->
@@ -502,6 +589,38 @@
         // デフォルトのSVGキャラクター
         const defaultSvgUrl = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="100" cy="110" r="70" fill="%23FFD1DC"/><ellipse cx="70" cy="45" rx="14" ry="32" fill="%23FFB6C1" transform="rotate(-10 70 45)"/><ellipse cx="70" cy="45" rx="8" ry="22" fill="%23FF91A4" transform="rotate(-10 70 45)"/><ellipse cx="130" cy="45" rx="14" ry="32" fill="%23FFB6C1" transform="rotate(10 130 45)"/><ellipse cx="130" cy="45" rx="8" ry="22" fill="%23FF91A4" transform="rotate(10 130 45)"/><ellipse cx="75" cy="105" rx="10" ry="13" fill="%234A3B32"/><circle cx="72" cy="100" r="4" fill="white"/><circle cx="78" cy="110" r="1.5" fill="white"/><ellipse cx="125" cy="105" rx="10" ry="13" fill="%234A3B32"/><circle cx="122" cy="100" r="4" fill="white"/><circle cx="128" cy="110" r="1.5" fill="white"/><polygon points="100,118 95,112 105,112" fill="%23FF6B8B"/><path d="M 90 123 Q 100 132 110 123" stroke="%234A3B32" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="58" cy="122" rx="12" ry="7" fill="%23FF8DA1" opacity="0.6"/><ellipse cx="142" cy="122" rx="12" ry="7" fill="%23FF8DA1" opacity="0.6"/></svg>';
 
+        // デフォルトの吹き出しコメント一覧
+        const DEFAULT_COMMENTS = [
+            'こんにちは！',
+            'じーっ…👀',
+            'よっ！',
+            'ちょっと待ってて！',
+            'ちらっ'
+        ];
+
+        function loadComments() {
+            try {
+                const saved = localStorage.getItem('peek_comments');
+                if (!saved) return [...DEFAULT_COMMENTS];
+                const parsed = JSON.parse(saved);
+                return Array.isArray(parsed) && parsed.length > 0 ? parsed : [...DEFAULT_COMMENTS];
+            } catch (e) {
+                return [...DEFAULT_COMMENTS];
+            }
+        }
+
+        function saveComments(comments) {
+            localStorage.setItem('peek_comments', JSON.stringify(comments));
+        }
+
+        function loadBubbleRate() {
+            const raw = localStorage.getItem('peek_bubble_rate');
+            if (raw === null) return 80;
+            const parsed = parseInt(raw, 10);
+            if (Number.isNaN(parsed)) return 80;
+            return Math.min(Math.max(parsed, 0), 100);
+        }
+
         // キャラクターリストの復元（enabledプロパティの補完・初期移行対応）
         let savedCharacters;
         try {
@@ -527,6 +646,8 @@
         // 設定オブジェクト＆デフォルト値
         const config = {
             characters: savedCharacters,
+            comments: loadComments(),
+            bubbleRate: loadBubbleRate(),
             sideOrientation: localStorage.getItem('peek_side_orientation') || 'head-in',
             maxCount: parseInt(localStorage.getItem('peek_max_count')) || 1,
             size: parseInt(localStorage.getItem('peek_size')) || 150,
@@ -536,14 +657,6 @@
             variance: parseInt(localStorage.getItem('peek_variance')) || 15,
             soundEnabled: localStorage.getItem('peek_sound') !== 'false'
         };
-        // 表示するコメントリスト（自由に変更・追加してください）
-        const COMMENTS = [
-          'こんにちは！',
-          'じーっ…👀',
-          'よっ！',
-          'すこし待ってて！',
-          'ちらっ'
-        ];
 
         const stage = document.getElementById('stage');
         const settingsBtn = document.getElementById('settings-btn');
@@ -551,6 +664,10 @@
         const closeModal = document.getElementById('close-modal');
 
         // 入力要素のバインド
+        const commentListInput = document.getElementById('commentListInput');
+        const resetCommentsBtn = document.getElementById('reset-comments-btn');
+        const inputBubbleRate = document.getElementById('input-bubble-rate');
+        const valBubbleRate = document.getElementById('val-bubble-rate');
         const sideOrientationBtns = document.querySelectorAll('#side-orientation-group .seg-btn');
         const inputMaxCount = document.getElementById('input-max-count');
         const inputSize = document.getElementById('input-size');
@@ -568,8 +685,59 @@
             });
         }
 
+        function syncCommentsFromTextarea({ formatValue = false } = {}) {
+            if (!commentListInput) return;
+            const lines = commentListInput.value
+                .split(/\r?\n/)
+                .map(line => line.trim())
+                .filter(line => line.length > 0);
+
+            if (lines.length > 0) {
+                config.comments = lines;
+                saveComments(config.comments);
+                if (formatValue) {
+                    commentListInput.value = config.comments.join('\n');
+                }
+            } else if (formatValue) {
+                config.comments = [...DEFAULT_COMMENTS];
+                commentListInput.value = config.comments.join('\n');
+                saveComments(config.comments);
+            }
+        }
+
+        function focusCommentInputSafely() {
+            if (!commentListInput) return;
+            window.focus();
+            commentListInput.focus({ preventScroll: true });
+        }
+
+        function openSettingsModal() {
+            if (commentListInput) {
+                commentListInput.value = config.comments.join('\n');
+            }
+            if (inputBubbleRate) {
+                inputBubbleRate.value = config.bubbleRate;
+                valBubbleRate.textContent = config.bubbleRate + '%';
+            }
+            settingsModal.classList.add('active');
+
+            // OBSブラウザソースでIMEフォーカスが取りこぼれるのを防ぐため段階的にフォーカス
+            requestAnimationFrame(() => {
+                focusCommentInputSafely();
+                setTimeout(focusCommentInputSafely, 60);
+            });
+        }
+
+        function closeSettingsModal() {
+            syncCommentsFromTextarea({ formatValue: true });
+            settingsModal.classList.remove('active');
+        }
+
         // UI初期値反映
         updateSideOrientationUI();
+        commentListInput.value = config.comments.join('\n');
+        inputBubbleRate.value = config.bubbleRate;
+        valBubbleRate.textContent = config.bubbleRate + '%';
         inputMaxCount.value = config.maxCount;
         inputSize.value = config.size;
         inputInterval.value = config.interval;
@@ -587,11 +755,35 @@
 
         updateCharacterListUI();
 
-        // モーダル開閉
-        settingsBtn.addEventListener('click', () => settingsModal.classList.add('active'));
-        closeModal.addEventListener('click', () => settingsModal.classList.remove('active'));
+        // モーダル開閉とOBSフォーカス対策
+        settingsBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openSettingsModal();
+        });
+        closeModal.addEventListener('click', closeSettingsModal);
         settingsModal.addEventListener('click', (e) => {
-            if (e.target === settingsModal) settingsModal.classList.remove('active');
+            if (e.target === settingsModal) closeSettingsModal();
+        });
+        commentListInput.addEventListener('pointerdown', (e) => {
+            e.stopPropagation();
+            focusCommentInputSafely();
+        });
+        commentListInput.addEventListener('input', () => syncCommentsFromTextarea({ formatValue: false }));
+        commentListInput.addEventListener('change', () => syncCommentsFromTextarea({ formatValue: true }));
+        commentListInput.addEventListener('blur', () => syncCommentsFromTextarea({ formatValue: true }));
+
+        resetCommentsBtn.addEventListener('click', () => {
+            config.comments = [...DEFAULT_COMMENTS];
+            commentListInput.value = config.comments.join('\n');
+            saveComments(config.comments);
+            focusCommentInputSafely();
+        });
+
+        inputBubbleRate.addEventListener('input', (e) => {
+            config.bubbleRate = parseInt(e.target.value, 10);
+            valBubbleRate.textContent = config.bubbleRate + '%';
+            localStorage.setItem('peek_bubble_rate', config.bubbleRate);
         });
 
         // パラメータ変更イベント
@@ -794,6 +986,7 @@
             }
 
             const activeCharacters = config.characters.filter(c => c.enabled);
+            const activeComments = config.comments.length > 0 ? config.comments : DEFAULT_COMMENTS;
 
             if (stage.children.length < config.maxCount && activeCharacters.length > 0) {
                 const randomChar = activeCharacters[Math.floor(Math.random() * activeCharacters.length)];
@@ -802,7 +995,8 @@
                 const side = sides[Math.floor(Math.random() * sides.length)];
 
                 const el = document.createElement('div');
-                el.className = 'peek-character';
+                el.className = `peek-character dir-${side}`;
+
                 let mediaEl;
                 if (randomChar.type === 'video') {
                     mediaEl = document.createElement('video');
@@ -818,6 +1012,16 @@
                 mediaEl.style.width = config.size + 'px';
                 mediaEl.style.height = 'auto';
                 el.appendChild(mediaEl);
+
+                // 吹き出しの生成（設定した登場率で抽選）
+                const shouldShowBubble = Math.random() * 100 < config.bubbleRate;
+                if (shouldShowBubble) {
+                    const bubble = document.createElement('div');
+                    bubble.className = 'speech-bubble';
+                    bubble.textContent = activeComments[Math.floor(Math.random() * activeComments.length)];
+                    el.appendChild(bubble);
+                }
+
                 stage.appendChild(el);
 
                 const vw = window.innerWidth;
@@ -836,7 +1040,9 @@
                 let exitHideTransform = '';
 
                 if (side === 'top') {
-                    const x = Math.random() * (vw - size);
+                    const marginX = Math.min(120, vw * 0.15);
+                    const usableW = Math.max(vw - size - marginX * 2, 0);
+                    const x = marginX + Math.random() * usableW;
                     el.style.left = x + 'px';
                     el.style.top = -size + 'px';
                     const topRot = 180 + randomTilt;
@@ -844,7 +1050,9 @@
                     showTransform = `translateY(${depthPx}px) rotate(${topRot}deg)`;
                     exitHideTransform = `translateY(0px) rotate(${topRot}deg)`;
                 } else if (side === 'bottom') {
-                    const x = Math.random() * (vw - size);
+                    const marginX = Math.min(120, vw * 0.15);
+                    const usableW = Math.max(vw - size - marginX * 2, 0);
+                    const x = marginX + Math.random() * usableW;
                     el.style.left = x + 'px';
                     el.style.bottom = -size + 'px';
                     const bottomRot = randomTilt;
@@ -852,31 +1060,32 @@
                     showTransform = `translateY(-${depthPx}px) rotate(${bottomRot}deg)`;
                     exitHideTransform = `translateY(0px) rotate(${bottomRot}deg)`;
                 } else if (side === 'left') {
-                    const y = Math.random() * (vh - size);
+                    const marginY = Math.min(80, vh * 0.15);
+                    const usableH = Math.max(vh - size - marginY * 2, 0);
+                    const y = marginY + Math.random() * usableH;
                     el.style.top = y + 'px';
                     el.style.left = -size + 'px';
-                    // 「軽く傾き(tilt)」のときは立った状態(0°)から内側(右方向: +0°〜+25°)へ傾ける
                     const leftBaseRot = config.sideOrientation === 'head-in' ? 90 : 0;
                     const leftRot = config.sideOrientation === 'head-in'
-                      ? leftBaseRot + randomTilt
-                      : (Math.random() * 25 + 0); // +0度 〜 +25度
+                        ? leftBaseRot + randomTilt
+                        : (Math.random() * 25 + 0);
                     hideTransform = `translateX(0px) rotate(${leftBaseRot}deg)`;
                     showTransform = `translateX(${depthPx}px) rotate(${leftRot}deg)`;
                     exitHideTransform = `translateX(0px) rotate(${leftRot}deg)`;
-        
-                  } else if (side === 'right') {
-                    const y = Math.random() * (vh - size);
+                } else if (side === 'right') {
+                    const marginY = Math.min(80, vh * 0.15);
+                    const usableH = Math.max(vh - size - marginY * 2, 0);
+                    const y = marginY + Math.random() * usableH;
                     el.style.top = y + 'px';
                     el.style.right = -size + 'px';
-                    // 「軽く傾き(tilt)」のときは立った状態(0°)から内側(左方向: 0°〜-25°)へ傾ける
                     const rightBaseRot = config.sideOrientation === 'head-in' ? -90 : 0;
                     const rightRot = config.sideOrientation === 'head-in'
-                      ? rightBaseRot + randomTilt
-                      : -(Math.random() * 25 + 0); // 0度 〜 -25度
+                        ? rightBaseRot + randomTilt
+                        : -(Math.random() * 25 + 0);
                     hideTransform = `translateX(0px) rotate(${rightBaseRot}deg)`;
                     showTransform = `translateX(-${depthPx}px) rotate(${rightRot}deg)`;
                     exitHideTransform = `translateX(0px) rotate(${rightRot}deg)`;
-                  }
+                }
 
                 el.style.setProperty('--trans-hide', hideTransform);
                 el.style.setProperty('--trans-show', showTransform);
@@ -894,7 +1103,7 @@
                     isDismissed = true;
                     playPopSound('surprise');
 
-                    el.classList.remove('animating-in');
+                    el.classList.remove('animating-in', 'showing');
                     void el.offsetWidth;
                     el.style.setProperty('--trans-hide', exitHideTransform);
                     el.classList.add('animating-out');
@@ -911,14 +1120,15 @@
 
                 el.addEventListener('animationend', (e) => {
                     if (e.animationName === 'peekIn' && !isDismissed) {
+                        el.classList.add('showing');
                         const stayTimeMs = (config.duration + (Math.random() * 1 - 0.5)) * 1000;
-                        
+
                         setTimeout(() => {
                             if (isDismissed) return;
                             isDismissed = true;
 
                             el.style.setProperty('--trans-hide', exitHideTransform);
-                            el.classList.remove('animating-in');
+                            el.classList.remove('animating-in', 'showing');
                             void el.offsetWidth;
                             el.classList.add('animating-out');
                         }, Math.max(1000, stayTimeMs));
