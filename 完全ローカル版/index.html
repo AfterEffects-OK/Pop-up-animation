@@ -536,6 +536,14 @@
             variance: parseInt(localStorage.getItem('peek_variance')) || 15,
             soundEnabled: localStorage.getItem('peek_sound') !== 'false'
         };
+        // 表示するコメントリスト（自由に変更・追加してください）
+        const COMMENTS = [
+          'こんにちは！',
+          'じーっ…👀',
+          'よっ！',
+          'すこし待ってて！',
+          'ちらっ'
+        ];
 
         const stage = document.getElementById('stage');
         const settingsBtn = document.getElementById('settings-btn');
